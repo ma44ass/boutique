@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { db } from "./src/prisma/db.ts";
+import categoriesRouter from "./src/routes/categories.js";
 import { notFound, errorHandler } from "./src/middlewares/errors.js";
 
 const app = express();
@@ -15,10 +16,10 @@ app.get("/", async (req, res, next) => {
   }
 });
 
-
+app.use("/categories", categoriesRouter); // avant notFound
 
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT;
 app.listen(PORT, () => console.log(`Serveur sur http://localhost:${PORT}`));

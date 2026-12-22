@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'1ebd84ad9c92dbb995ca4de4b7cc27b252b851a3149adee6d24c9369e5269e20'>;
+  StorageHashBase<'a3cccdb071e62077ef80a6ba094b37d87a85f54abd9928f283b1cfa634934248'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -323,6 +323,16 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Avis = {
+    clientId: FieldOutputTypes['public']['Avis']['clientId'];
+    id: FieldOutputTypes['public']['Avis']['id'];
+    note: FieldOutputTypes['public']['Avis']['note'];
+    produitId: FieldOutputTypes['public']['Avis']['produitId'];
+    texte: FieldOutputTypes['public']['Avis']['texte'];
+    client: public_Client;
+    produit: public_Produit;
+    readonly [RelationKeys]?: 'client' | 'produit';
+  };
   export type public_Categorie = {
     id: FieldOutputTypes['public']['Categorie']['id'];
     nom: FieldOutputTypes['public']['Categorie']['nom'];
@@ -333,8 +343,9 @@ export namespace Models {
     email: FieldOutputTypes['public']['Client']['email'];
     id: FieldOutputTypes['public']['Client']['id'];
     nom: FieldOutputTypes['public']['Client']['nom'];
+    avis: public_Avis[];
     commandes: public_Commande[];
-    readonly [RelationKeys]?: 'commandes';
+    readonly [RelationKeys]?: 'avis' | 'commandes';
   };
   export type public_Commande = {
     clientId: FieldOutputTypes['public']['Commande']['clientId'];
@@ -360,14 +371,16 @@ export namespace Models {
     nom: FieldOutputTypes['public']['Produit']['nom'];
     prix: FieldOutputTypes['public']['Produit']['prix'];
     stock: FieldOutputTypes['public']['Produit']['stock'];
+    avis: public_Avis[];
     categorie: public_Categorie;
     lignes: public_LigneCommande[];
-    readonly [RelationKeys]?: 'categorie' | 'lignes';
+    readonly [RelationKeys]?: 'avis' | 'categorie' | 'lignes';
   };
 }
 
 export declare const models: {
   public: {
+    Avis: Models.public_Avis;
     Categorie: Models.public_Categorie;
     Client: Models.public_Client;
     Commande: Models.public_Commande;
@@ -394,6 +407,86 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Avis: {
+              columns: {
+                readonly clientId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly produitId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly texte: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Avis_clientId_idx_153a9a49';
+                  readonly prefix: 'Avis_clientId_idx';
+                  readonly columns: readonly ['clientId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Avis_produitId_idx_7473fd31';
+                  readonly prefix: 'Avis_produitId_idx';
+                  readonly columns: readonly ['produitId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Avis';
+                    readonly columns: readonly ['clientId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Client';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Avis';
+                    readonly columns: readonly ['produitId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Produit';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Categorie: {
               columns: {
                 readonly id: {
@@ -661,6 +754,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Avis: { readonly namespace: 'public' & NamespaceId; readonly model: 'Avis' };
     readonly Categorie: { readonly namespace: 'public' & NamespaceId; readonly model: 'Categorie' };
     readonly Client: { readonly namespace: 'public' & NamespaceId; readonly model: 'Client' };
     readonly Commande: { readonly namespace: 'public' & NamespaceId; readonly model: 'Commande' };
@@ -674,6 +768,67 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Avis: {
+            readonly fields: {
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly note: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly produitId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly texte: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Client';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly produit: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Produit';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['produitId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Avis';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clientId: { readonly column: 'clientId' };
+                readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
+                readonly produitId: { readonly column: 'produitId' };
+                readonly texte: { readonly column: 'texte' };
+              };
+            };
+          };
           readonly Categorie: {
             readonly fields: {
               readonly id: {
@@ -723,6 +878,14 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly avis: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Avis' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
               readonly commandes: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -884,6 +1047,14 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly avis: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Avis' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['produitId'];
+                };
+              };
               readonly categorie: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;

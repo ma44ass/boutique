@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "Avis": {
+      "model": "Avis",
+      "namespace": "public"
+    },
     "Categorie": {
       "model": "Categorie",
       "namespace": "public"
@@ -29,6 +33,100 @@
     "namespaces": {
       "public": {
         "models": {
+          "Avis": {
+            "fields": {
+              "clientId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "note": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "produitId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "texte": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "client": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "clientId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Client",
+                  "namespace": "public"
+                }
+              },
+              "produit": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "produitId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Produit",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "clientId": {
+                  "column": "clientId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "note": {
+                  "column": "note"
+                },
+                "produitId": {
+                  "column": "produitId"
+                },
+                "texte": {
+                  "column": "texte"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Avis"
+            }
+          },
           "Categorie": {
             "fields": {
               "id": {
@@ -101,6 +199,21 @@
               }
             },
             "relations": {
+              "avis": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clientId"
+                  ]
+                },
+                "to": {
+                  "model": "Avis",
+                  "namespace": "public"
+                }
+              },
               "commandes": {
                 "cardinality": "1:N",
                 "on": {
@@ -342,6 +455,21 @@
               }
             },
             "relations": {
+              "avis": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "produitId"
+                  ]
+                },
+                "to": {
+                  "model": "Avis",
+                  "namespace": "public"
+                }
+              },
               "categorie": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -405,6 +533,103 @@
       "public": {
         "entries": {
           "table": {
+            "Avis": {
+              "columns": {
+                "clientId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "note": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "produitId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "texte": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Avis_clientId_idx_153a9a49"
+                  },
+                  "source": {
+                    "columns": [
+                      "clientId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Avis"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Client"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Avis_produitId_idx_7473fd31"
+                  },
+                  "source": {
+                    "columns": [
+                      "produitId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Avis"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Produit"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "clientId"
+                  ],
+                  "name": "Avis_clientId_idx_153a9a49",
+                  "prefix": "Avis_clientId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "produitId"
+                  ],
+                  "name": "Avis_produitId_idx_7473fd31",
+                  "prefix": "Avis_produitId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Categorie": {
               "columns": {
                 "id": {
@@ -729,7 +954,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1ebd84ad9c92dbb995ca4de4b7cc27b252b851a3149adee6d24c9369e5269e20"
+    "storageHash": "a3cccdb071e62077ef80a6ba094b37d87a85f54abd9928f283b1cfa634934248"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -1,0 +1,58 @@
+@url = http://localhost:3000
+@categorieId = 1
+@produitId = 1
+@clientId = 1
+
+# ===== SELMA : categories =====
+
+### Categorie : 201
+POST {{url}}/categories
+Content-Type: application/json
+
+{ "nom": "Test {{$timestamp}}" }
+
+### Categorie : 400
+POST {{url}}/categories
+Content-Type: application/json
+
+{ "nom": "" }
+
+### Categorie : 404
+GET {{url}}/categories/999999
+
+# ===== SELMA : produits =====
+
+### Produit : 201
+POST {{url}}/produits
+Content-Type: application/json
+
+{ "nom": "Sac test", "prix": 200, "categorieId": {{categorieId}} }
+
+### Produit : 400
+POST {{url}}/produits
+Content-Type: application/json
+
+{ "nom": "Sac test", "prix": -5, "categorieId": {{categorieId}} }
+
+### Produit : 404
+GET {{url}}/produits/999999
+
+### Produit : filtrage et tri
+GET {{url}}/produits?q=sac&tri=prix&ordre=desc&page=1&limit=5
+
+# ===== SELMA : avis =====
+
+### Avis : 201
+POST {{url}}/avis
+Content-Type: application/json
+
+{ "note": 5, "clientId": {{clientId}}, "produitId": {{produitId}} }
+
+### Avis : 400
+POST {{url}}/avis
+Content-Type: application/json
+
+{ "note": 8, "clientId": {{clientId}}, "produitId": {{produitId}} }
+
+### Avis : 404
+GET {{url}}/avis/999999

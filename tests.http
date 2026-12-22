@@ -37,7 +37,7 @@ Content-Type: application/json
 ### Produit : 404
 GET {{url}}/produits/999999
 
-### Produit : filtrage et tri
+### Produit : filtrage, tri et pagination
 GET {{url}}/produits?q=sac&tri=prix&ordre=desc&page=1&limit=5
 
 # ===== SELMA : avis =====
@@ -56,3 +56,55 @@ Content-Type: application/json
 
 ### Avis : 404
 GET {{url}}/avis/999999
+
+# ===== ASSMA : clients =====
+
+### Client : 201
+POST {{url}}/clients
+Content-Type: application/json
+
+{ "nom": "Client test", "email": "test{{$timestamp}}@example.com" }
+
+### Client : 400
+POST {{url}}/clients
+Content-Type: application/json
+
+{ "nom": "Client test", "email": "pas-un-email" }
+
+### Client : 404
+GET {{url}}/clients/999999
+
+# ===== ASSMA : commandes =====
+
+### Commande : 201
+# @name nouvelleCommande
+POST {{url}}/commandes
+Content-Type: application/json
+
+{ "clientId": {{clientId}} }
+
+### Commande : 400
+POST {{url}}/commandes
+Content-Type: application/json
+
+{ "clientId": 999999 }
+
+### Commande : 404
+GET {{url}}/commandes/999999
+
+# ===== ASSMA : lignes-commande =====
+
+### Ligne : 201 (envoyer "Commande : 201" avant)
+POST {{url}}/lignes-commande
+Content-Type: application/json
+
+{ "commandeId": {{nouvelleCommande.response.body.$.id}}, "produitId": {{produitId}}, "quantite": 2 }
+
+### Ligne : 400
+POST {{url}}/lignes-commande
+Content-Type: application/json
+
+{ "commandeId": 1, "produitId": {{produitId}}, "quantite": 0 }
+
+### Ligne : 404
+GET {{url}}/lignes-commande/999999

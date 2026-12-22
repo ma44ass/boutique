@@ -14,7 +14,7 @@
     "url": "git+https://github.com/ma44ass/boutique.git"
   },
   "keywords": [],
-  "type": "import",
+  "type": "module",
   "bugs": {
     "url": "https://github.com/ma44ass/boutique/issues"
   },

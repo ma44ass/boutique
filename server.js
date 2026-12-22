@@ -1,9 +1,15 @@
 import "dotenv/config";
 import express from "express";
+
 import { db } from "./src/prisma/db.ts";
-import categoriesRouter from "./src/routes/categories.js";
+
 import { notFound, errorHandler } from "./src/middlewares/errors.js";
+
+import categoriesRouter from "./src/routes/categories.js";
 import produitsRouter from "./src/routes/produits.js";
+import clientsRouter from "./src/routes/clients.js";
+import commandesRouter from "./src/routes/commandes.js";
+
 
 
 const app = express();
@@ -20,6 +26,10 @@ app.get("/", async (req, res, next) => {
 
 app.use("/categories", categoriesRouter);
 app.use("/produits", produitsRouter);
+app.use("/clients", clientsRouter);
+app.use("/commandes", commandesRouter);
+
+
 app.use(notFound);
 app.use(errorHandler);
 

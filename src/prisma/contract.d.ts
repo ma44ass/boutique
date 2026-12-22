@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3abafda4006cfcb65a0f5110c5a56ac8811c17b4645b9311ae0d0b1de2e60a09'>;
+  StorageHashBase<'1ebd84ad9c92dbb995ca4de4b7cc27b252b851a3149adee6d24c9369e5269e20'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -329,6 +329,31 @@ export namespace Models {
     produits: public_Produit[];
     readonly [RelationKeys]?: 'produits';
   };
+  export type public_Client = {
+    email: FieldOutputTypes['public']['Client']['email'];
+    id: FieldOutputTypes['public']['Client']['id'];
+    nom: FieldOutputTypes['public']['Client']['nom'];
+    commandes: public_Commande[];
+    readonly [RelationKeys]?: 'commandes';
+  };
+  export type public_Commande = {
+    clientId: FieldOutputTypes['public']['Commande']['clientId'];
+    date: FieldOutputTypes['public']['Commande']['date'];
+    id: FieldOutputTypes['public']['Commande']['id'];
+    statut: FieldOutputTypes['public']['Commande']['statut'];
+    client: public_Client;
+    lignes: public_LigneCommande[];
+    readonly [RelationKeys]?: 'client' | 'lignes';
+  };
+  export type public_LigneCommande = {
+    commandeId: FieldOutputTypes['public']['LigneCommande']['commandeId'];
+    id: FieldOutputTypes['public']['LigneCommande']['id'];
+    produitId: FieldOutputTypes['public']['LigneCommande']['produitId'];
+    quantite: FieldOutputTypes['public']['LigneCommande']['quantite'];
+    commande: public_Commande;
+    produit: public_Produit;
+    readonly [RelationKeys]?: 'commande' | 'produit';
+  };
   export type public_Produit = {
     categorieId: FieldOutputTypes['public']['Produit']['categorieId'];
     id: FieldOutputTypes['public']['Produit']['id'];
@@ -336,13 +361,17 @@ export namespace Models {
     prix: FieldOutputTypes['public']['Produit']['prix'];
     stock: FieldOutputTypes['public']['Produit']['stock'];
     categorie: public_Categorie;
-    readonly [RelationKeys]?: 'categorie';
+    lignes: public_LigneCommande[];
+    readonly [RelationKeys]?: 'categorie' | 'lignes';
   };
 }
 
 export declare const models: {
   public: {
     Categorie: Models.public_Categorie;
+    Client: Models.public_Client;
+    Commande: Models.public_Commande;
+    LigneCommande: Models.public_LigneCommande;
     Produit: Models.public_Produit;
   };
 };
@@ -388,6 +417,172 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['nom'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly Client: {
+              columns: {
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly nom: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Commande: {
+              columns: {
+                readonly clientId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly date: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly statut: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'en_attente'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Commande_clientId_idx_153a9a49';
+                  readonly prefix: 'Commande_clientId_idx';
+                  readonly columns: readonly ['clientId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Commande';
+                    readonly columns: readonly ['clientId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Client';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly LigneCommande: {
+              columns: {
+                readonly commandeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly produitId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quantite: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['commandeId', 'produitId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'LigneCommande_commandeId_idx_86b6e0ba';
+                  readonly prefix: 'LigneCommande_commandeId_idx';
+                  readonly columns: readonly ['commandeId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'LigneCommande_produitId_idx_7473fd31';
+                  readonly prefix: 'LigneCommande_produitId_idx';
+                  readonly columns: readonly ['produitId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LigneCommande';
+                    readonly columns: readonly ['commandeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Commande';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'LigneCommande';
+                    readonly columns: readonly ['produitId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Produit';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Produit: {
               columns: {
@@ -467,6 +662,12 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Categorie: { readonly namespace: 'public' & NamespaceId; readonly model: 'Categorie' };
+    readonly Client: { readonly namespace: 'public' & NamespaceId; readonly model: 'Client' };
+    readonly Commande: { readonly namespace: 'public' & NamespaceId; readonly model: 'Commande' };
+    readonly LigneCommande: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'LigneCommande';
+    };
     readonly Produit: { readonly namespace: 'public' & NamespaceId; readonly model: 'Produit' };
   };
   readonly domain: {
@@ -506,6 +707,159 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Client: {
+            readonly fields: {
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nom: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly commandes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Commande';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Client';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly nom: { readonly column: 'nom' };
+              };
+            };
+          };
+          readonly Commande: {
+            readonly fields: {
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly date: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly statut: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Client';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lignes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LigneCommande';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['commandeId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Commande';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clientId: { readonly column: 'clientId' };
+                readonly date: { readonly column: 'date' };
+                readonly id: { readonly column: 'id' };
+                readonly statut: { readonly column: 'statut' };
+              };
+            };
+          };
+          readonly LigneCommande: {
+            readonly fields: {
+              readonly commandeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly produitId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly quantite: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly commande: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Commande';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['commandeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly produit: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Produit';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['produitId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'LigneCommande';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly commandeId: { readonly column: 'commandeId' };
+                readonly id: { readonly column: 'id' };
+                readonly produitId: { readonly column: 'produitId' };
+                readonly quantite: { readonly column: 'quantite' };
+              };
+            };
+          };
           readonly Produit: {
             readonly fields: {
               readonly categorieId: {
@@ -540,6 +894,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['categorieId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly lignes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'LigneCommande';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['produitId'];
                 };
               };
             };

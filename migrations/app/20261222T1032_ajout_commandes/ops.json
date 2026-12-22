@@ -1,0 +1,548 @@
+[
+  {
+    "id": "table.Client",
+    "label": "Create table \"Client\"",
+    "summary": "Creates table \"Client\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Client"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Client\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Client\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Client\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Client\"",
+        "sql": "CREATE TABLE \"public\".\"Client\" (\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nom\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Client\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Client\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Client\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Commande",
+    "label": "Create table \"Commande\"",
+    "summary": "Creates table \"Commande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Commande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Commande\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Commande\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Commande\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Commande\"",
+        "sql": "CREATE TABLE \"public\".\"Commande\" (\n  \"clientId\" int4 NOT NULL,\n  \"date\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"statut\" text DEFAULT 'en_attente' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Commande\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Commande\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Commande\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.LigneCommande",
+    "label": "Create table \"LigneCommande\"",
+    "summary": "Creates table \"LigneCommande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LigneCommande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LigneCommande\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LigneCommande\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LigneCommande\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LigneCommande\"",
+        "sql": "CREATE TABLE \"public\".\"LigneCommande\" (\n  \"commandeId\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"produitId\" int4 NOT NULL,\n  \"quantite\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LigneCommande\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LigneCommande\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LigneCommande\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Client.Client_email_key",
+    "label": "Add unique constraint on \"Client\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Client_email_key",
+        "table": "Client"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Client_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Client_email_key",
+          "public",
+          "\"public\".\"Client\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Client_email_key\" on \"Client\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Client_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"Client\" ADD CONSTRAINT \"Client_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Client_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Client_email_key",
+          "public",
+          "\"public\".\"Client\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.LigneCommande.LigneCommande_commandeId_produitId_key",
+    "label": "Add unique constraint on \"LigneCommande\" (commandeId, produitId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "LigneCommande_commandeId_produitId_key",
+        "table": "LigneCommande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LigneCommande_commandeId_produitId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LigneCommande_commandeId_produitId_key",
+          "public",
+          "\"public\".\"LigneCommande\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LigneCommande_commandeId_produitId_key\" on \"LigneCommande\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"LigneCommande_commandeId_produitId_key\"",
+        "sql": "ALTER TABLE \"public\".\"LigneCommande\" ADD CONSTRAINT \"LigneCommande_commandeId_produitId_key\" UNIQUE (\"commandeId\", \"produitId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"LigneCommande_commandeId_produitId_key\" exists on (commandeId, produitId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "LigneCommande_commandeId_produitId_key",
+          "public",
+          "\"public\".\"LigneCommande\"",
+          "u",
+          "[\"commandeId\",\"produitId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Commande.Commande_clientId_idx_153a9a49",
+    "label": "Create index \"Commande_clientId_idx_153a9a49\" on \"Commande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Commande_clientId_idx_153a9a49",
+        "table": "Commande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Commande_clientId_idx_153a9a49\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Commande_clientId_idx_153a9a49\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Commande_clientId_idx_153a9a49\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Commande_clientId_idx_153a9a49\"",
+        "sql": "CREATE INDEX \"Commande_clientId_idx_153a9a49\" ON \"public\".\"Commande\" (\"clientId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Commande_clientId_idx_153a9a49\" exists on \"Commande\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Commande_clientId_idx_153a9a49\"",
+          "i",
+          "I",
+          "\"public\".\"Commande\"",
+          "btree",
+          "[\"clientId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LigneCommande.LigneCommande_commandeId_idx_86b6e0ba",
+    "label": "Create index \"LigneCommande_commandeId_idx_86b6e0ba\" on \"LigneCommande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LigneCommande_commandeId_idx_86b6e0ba",
+        "table": "LigneCommande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LigneCommande_commandeId_idx_86b6e0ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LigneCommande_commandeId_idx_86b6e0ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LigneCommande_commandeId_idx_86b6e0ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LigneCommande_commandeId_idx_86b6e0ba\"",
+        "sql": "CREATE INDEX \"LigneCommande_commandeId_idx_86b6e0ba\" ON \"public\".\"LigneCommande\" (\"commandeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LigneCommande_commandeId_idx_86b6e0ba\" exists on \"LigneCommande\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LigneCommande_commandeId_idx_86b6e0ba\"",
+          "i",
+          "I",
+          "\"public\".\"LigneCommande\"",
+          "btree",
+          "[\"commandeId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LigneCommande.LigneCommande_produitId_idx_7473fd31",
+    "label": "Create index \"LigneCommande_produitId_idx_7473fd31\" on \"LigneCommande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LigneCommande_produitId_idx_7473fd31",
+        "table": "LigneCommande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LigneCommande_produitId_idx_7473fd31\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LigneCommande_produitId_idx_7473fd31\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LigneCommande_produitId_idx_7473fd31\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LigneCommande_produitId_idx_7473fd31\"",
+        "sql": "CREATE INDEX \"LigneCommande_produitId_idx_7473fd31\" ON \"public\".\"LigneCommande\" (\"produitId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LigneCommande_produitId_idx_7473fd31\" exists on \"LigneCommande\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LigneCommande_produitId_idx_7473fd31\"",
+          "i",
+          "I",
+          "\"public\".\"LigneCommande\"",
+          "btree",
+          "[\"produitId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Commande.Commande_clientId_fkey",
+    "label": "Add foreign key \"Commande_clientId_fkey\" on \"Commande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Commande_clientId_fkey",
+        "table": "Commande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Commande_clientId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Commande_clientId_fkey",
+          "public",
+          "\"public\".\"Commande\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Commande_clientId_fkey\" on \"Commande\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Commande_clientId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Commande\"\nADD CONSTRAINT \"Commande_clientId_fkey\"\nFOREIGN KEY (\"clientId\")\nREFERENCES \"public\".\"Client\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Commande_clientId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Commande_clientId_fkey",
+          "public",
+          "\"public\".\"Commande\"",
+          "f",
+          "[\"clientId\"]",
+          "\"public\".\"Client\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LigneCommande.LigneCommande_commandeId_fkey",
+    "label": "Add foreign key \"LigneCommande_commandeId_fkey\" on \"LigneCommande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LigneCommande_commandeId_fkey",
+        "table": "LigneCommande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LigneCommande_commandeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LigneCommande_commandeId_fkey",
+          "public",
+          "\"public\".\"LigneCommande\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LigneCommande_commandeId_fkey\" on \"LigneCommande\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LigneCommande_commandeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LigneCommande\"\nADD CONSTRAINT \"LigneCommande_commandeId_fkey\"\nFOREIGN KEY (\"commandeId\")\nREFERENCES \"public\".\"Commande\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LigneCommande_commandeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LigneCommande_commandeId_fkey",
+          "public",
+          "\"public\".\"LigneCommande\"",
+          "f",
+          "[\"commandeId\"]",
+          "\"public\".\"Commande\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LigneCommande.LigneCommande_produitId_fkey",
+    "label": "Add foreign key \"LigneCommande_produitId_fkey\" on \"LigneCommande\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LigneCommande_produitId_fkey",
+        "table": "LigneCommande"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LigneCommande_produitId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LigneCommande_produitId_fkey",
+          "public",
+          "\"public\".\"LigneCommande\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LigneCommande_produitId_fkey\" on \"LigneCommande\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LigneCommande_produitId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LigneCommande\"\nADD CONSTRAINT \"LigneCommande_produitId_fkey\"\nFOREIGN KEY (\"produitId\")\nREFERENCES \"public\".\"Produit\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LigneCommande_produitId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LigneCommande_produitId_fkey",
+          "public",
+          "\"public\".\"LigneCommande\"",
+          "f",
+          "[\"produitId\"]",
+          "\"public\".\"Produit\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

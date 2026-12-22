@@ -1,14 +1,24 @@
 import "dotenv/config";
 import express from "express";
 import { db } from "./src/prisma/db.ts";
+import { notFound, errorHandler } from "./middlewares/errors.js";
 
 const app = express();
 app.use(express.json());
 
-app.get("/", async (req, res) => {
-  const categories = await db.orm.public.Categorie.all();
-  res.json({ message: "API Boutique", categories });
+app.get("/", async (req, res, next) => {
+  try {
+    const categories = await db.orm.public.Categorie.all();
+    res.json({ message: "API Boutique", categories });
+  } catch (err) {
+    next(err);
+  }
 });
 
-const PORT = process.env.PORT;
+
+
+app.use(notFound);
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Serveur sur http://localhost:${PORT}`));

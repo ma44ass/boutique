@@ -3,6 +3,8 @@ import express from "express";
 import { db } from "./src/prisma/db.ts";
 import categoriesRouter from "./src/routes/categories.js";
 import { notFound, errorHandler } from "./src/middlewares/errors.js";
+import produitsRouter from "./src/routes/produits.js";
+
 
 const app = express();
 app.use(express.json());
@@ -16,8 +18,8 @@ app.get("/", async (req, res, next) => {
   }
 });
 
-app.use("/categories", categoriesRouter); // avant notFound
-
+app.use("/categories", categoriesRouter);
+app.use("/produits", produitsRouter);
 app.use(notFound);
 app.use(errorHandler);
 

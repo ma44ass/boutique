@@ -9,6 +9,9 @@ import categoriesRouter from "./src/routes/categories.js";
 import produitsRouter from "./src/routes/produits.js";
 import clientsRouter from "./src/routes/clients.js";
 import commandesRouter from "./src/routes/commandes.js";
+import lignesRouter from "./src/routes/lignesCommande.js";
+
+
 
 
 
@@ -28,6 +31,7 @@ app.use("/categories", categoriesRouter);
 app.use("/produits", produitsRouter);
 app.use("/clients", clientsRouter);
 app.use("/commandes", commandesRouter);
+app.use("/lignes-commande", lignesRouter);
 
 
 app.use(notFound);

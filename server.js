@@ -1,7 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { db } from "./src/prisma/db.ts";
-import { notFound, errorHandler } from "./middlewares/errors.js";
+import { notFound, errorHandler } from "./src/middlewares/errors.js";
 
 const app = express();
 app.use(express.json());

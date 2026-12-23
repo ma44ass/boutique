@@ -10,7 +10,7 @@ export const findByName = (nom) => Categorie.where({ nom }).first();
 
 export const create = (data) => Categorie.create(data);
 
-export const update = (id, data) => Categorie.where({ id }).update(data);
+export const update = (id, data) => Categorie.where({ id }).updateFirst(data);
 
 export const remove = (id) => Categorie.where({ id }).delete();
 

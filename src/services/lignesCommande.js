@@ -6,7 +6,7 @@ export const findAll = () => Ligne.all();
 export const findById = (id) => Ligne.where({ id }).first();
 export const findPair = (commandeId, produitId) => Ligne.where({ commandeId, produitId }).first();
 export const create = (data) => Ligne.create(data);
-export const update = (id, data) => Ligne.where({ id }).update(data);
+export const update = (id, data) => Ligne.where({ id }).updateFirst(data);
 export const remove = (id) => Ligne.where({ id }).delete();
 
 export const commandeExists = async (id) =>

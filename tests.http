@@ -6,10 +6,29 @@
 # ===== SELMA : categories =====
 
 ### Categorie : 201
+# @name nouvelleCategorie
 POST {{url}}/categories
 Content-Type: application/json
 
 { "nom": "Test {{$timestamp}}" }
+
+### Categorie : PATCH 200
+PATCH {{url}}/categories/{{nouvelleCategorie.response.body.$.id}}
+Content-Type: application/json
+
+{ "nom": "Categorie modifiee {{$timestamp}}" }
+
+### Categorie : PATCH 400
+PATCH {{url}}/categories/{{nouvelleCategorie.response.body.$.id}}
+Content-Type: application/json
+
+{ "nom": "" }
+
+### Categorie : PATCH 404
+PATCH {{url}}/categories/999999
+Content-Type: application/json
+
+{ "nom": "Categorie absente" }
 
 ### Categorie : 400
 POST {{url}}/categories
@@ -23,10 +42,29 @@ GET {{url}}/categories/999999
 # ===== SELMA : produits =====
 
 ### Produit : 201
+# @name nouveauProduit
 POST {{url}}/produits
 Content-Type: application/json
 
 { "nom": "Sac test", "prix": 200, "categorieId": {{categorieId}} }
+
+### Produit : PATCH 200
+PATCH {{url}}/produits/{{nouveauProduit.response.body.$.id}}
+Content-Type: application/json
+
+{ "prix": 210 }
+
+### Produit : PATCH 400
+PATCH {{url}}/produits/{{nouveauProduit.response.body.$.id}}
+Content-Type: application/json
+
+{ "prix": -5 }
+
+### Produit : PATCH 404
+PATCH {{url}}/produits/999999
+Content-Type: application/json
+
+{ "prix": 210 }
 
 ### Produit : 400
 POST {{url}}/produits
@@ -43,10 +81,29 @@ GET {{url}}/produits?q=sac&tri=prix&ordre=desc&page=1&limit=5
 # ===== SELMA : avis =====
 
 ### Avis : 201
+# @name nouvelAvis
 POST {{url}}/avis
 Content-Type: application/json
 
 { "note": 5, "clientId": {{clientId}}, "produitId": {{produitId}} }
+
+### Avis : PATCH 200
+PATCH {{url}}/avis/{{nouvelAvis.response.body.$.id}}
+Content-Type: application/json
+
+{ "note": 4 }
+
+### Avis : PATCH 400
+PATCH {{url}}/avis/{{nouvelAvis.response.body.$.id}}
+Content-Type: application/json
+
+{ "note": 8 }
+
+### Avis : PATCH 404
+PATCH {{url}}/avis/999999
+Content-Type: application/json
+
+{ "note": 4 }
 
 ### Avis : 400
 POST {{url}}/avis
@@ -60,10 +117,29 @@ GET {{url}}/avis/999999
 # ===== ASSMA : clients =====
 
 ### Client : 201
+# @name nouveauClient
 POST {{url}}/clients
 Content-Type: application/json
 
 { "nom": "Client test", "email": "test{{$timestamp}}@example.com" }
+
+### Client : PATCH 200
+PATCH {{url}}/clients/{{nouveauClient.response.body.$.id}}
+Content-Type: application/json
+
+{ "nom": "Client modifie {{$timestamp}}" }
+
+### Client : PATCH 400
+PATCH {{url}}/clients/{{nouveauClient.response.body.$.id}}
+Content-Type: application/json
+
+{ "email": "pas-un-email" }
+
+### Client : PATCH 404
+PATCH {{url}}/clients/999999
+Content-Type: application/json
+
+{ "nom": "Client absent" }
 
 ### Client : 400
 POST {{url}}/clients
@@ -83,6 +159,24 @@ Content-Type: application/json
 
 { "clientId": {{clientId}} }
 
+### Commande : PATCH 200
+PATCH {{url}}/commandes/{{nouvelleCommande.response.body.$.id}}
+Content-Type: application/json
+
+{ "statut": "payee" }
+
+### Commande : PATCH 400
+PATCH {{url}}/commandes/{{nouvelleCommande.response.body.$.id}}
+Content-Type: application/json
+
+{ "statut": "inconnue" }
+
+### Commande : PATCH 404
+PATCH {{url}}/commandes/999999
+Content-Type: application/json
+
+{ "statut": "payee" }
+
 ### Commande : 400
 POST {{url}}/commandes
 Content-Type: application/json
@@ -95,10 +189,29 @@ GET {{url}}/commandes/999999
 # ===== ASSMA : lignes-commande =====
 
 ### Ligne : 201 (envoyer "Commande : 201" avant)
+# @name nouvelleLigne
 POST {{url}}/lignes-commande
 Content-Type: application/json
 
 { "commandeId": {{nouvelleCommande.response.body.$.id}}, "produitId": {{produitId}}, "quantite": 2 }
+
+### Ligne : PATCH 200
+PATCH {{url}}/lignes-commande/{{nouvelleLigne.response.body.$.id}}
+Content-Type: application/json
+
+{ "quantite": 3 }
+
+### Ligne : PATCH 400
+PATCH {{url}}/lignes-commande/{{nouvelleLigne.response.body.$.id}}
+Content-Type: application/json
+
+{ "quantite": 0 }
+
+### Ligne : PATCH 404
+PATCH {{url}}/lignes-commande/999999
+Content-Type: application/json
+
+{ "quantite": 3 }
 
 ### Ligne : 400
 POST {{url}}/lignes-commande

@@ -16,7 +16,7 @@ export const findAll = ({ categorieId, q, tri, ordre, page, limit }) => {
 
 export const findById = (id) => Produit.where({ id }).first();
 export const create = (data) => Produit.create(data);
-export const update = (id, data) => Produit.where({ id }).update(data);
+export const update = (id, data) => Produit.where({ id }).updateFirst(data);
 export const remove = (id) => Produit.where({ id }).delete();
 
 export const categoryExists = async (id) =>

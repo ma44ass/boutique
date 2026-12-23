@@ -6,7 +6,7 @@ export const findAll = () => Client.all();
 export const findById = (id) => Client.where({ id }).first();
 export const findByEmail = (email) => Client.where({ email }).first();
 export const create = (data) => Client.create(data);
-export const update = (id, data) => Client.where({ id }).update(data);
+export const update = (id, data) => Client.where({ id }).updateFirst(data);
 export const remove = (id) => Client.where({ id }).delete();
 
 export const isUsed = async (id) =>
